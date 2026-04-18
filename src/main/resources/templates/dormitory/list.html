@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>宿舍管理 - 高校宿舍管理系统</title>
+    <th:block th:replace="~{fragments/layout :: head}"></th:block>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+
+<div class="main-content">
+    <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+    
+    <div class="page-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="mb-0">宿舍管理</h3>
+                <p class="text-muted mb-0">管理系统中的宿舍信息</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="bi bi-door-open me-2"></i>宿舍列表
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info text-center" th:if="${dormitories == null or dormitories.isEmpty()}">
+                    <i class="bi bi-info-circle me-2"></i>暂无宿舍数据，请先添加宿舍楼
+                </div>
+                
+                <div class="table-responsive" th:if="${dormitories != null and !dormitories.isEmpty()}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>宿舍楼</th>
+                                <th>房间号</th>
+                                <th>楼层</th>
+                                <th>床位数</th>
+                                <th>已入住</th>
+                                <th>可用床位</th>
+                                <th>房间类型</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="dormitory : ${dormitories}">
+                                <td th:text="${dormitory.building?.name} ?: '--'">--</td>
+                                <td th:text="${dormitory.roomNo}">--</td>
+                                <td th:text="${dormitory.floor}">--</td>
+                                <td th:text="${dormitory.bedCount} ?: 0">0</td>
+                                <td th:text="${dormitory.occupiedCount} ?: 0">0</td>
+                                <td th:text="${(dormitory.bedCount ?: 0) - (dormitory.occupiedCount ?: 0)}">0</td>
+                                <td th:text="${dormitory.roomType} ?: '--'">--</td>
+                                <td>
+                                    <span th:if="${dormitory.isAvailable}" class="badge badge-available">可用</span>
+                                    <span th:unless="${dormitory.isAvailable}" class="badge badge-unavailable">已满</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/dormitory/view/{id}(id=${dormitory.id})}" 
+                                           class="btn btn-outline-info" title="查看">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a th:href="@{/dormitory/edit/{id}(id=${dormitory.id})}" 
+                                           class="btn btn-outline-primary" title="编辑">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: body}"></th:block>
+
+</body>
+</html>

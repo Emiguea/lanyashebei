@@ -1,0 +1,64 @@
+package com.lanyashebei.dormitory.controller;
+
+import com.lanyashebei.dormitory.entity.Repair;
+import com.lanyashebei.dormitory.enums.RepairStatus;
+import com.lanyashebei.dormitory.service.RepairService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@Controller
+@RequestMapping("/repair")
+public class RepairController {
+
+    @Autowired
+    private RepairService repairService;
+
+    @GetMapping("/list")
+    public String list(Model model) {
+        List<Repair> repairs = repairService.findAll();
+        model.addAttribute("repairs", repairs);
+        return "repair/list";
+    }
+
+    @GetMapping("/pending")
+    public String pending(Model model) {
+        List<Repair> repairs = repairService.findByStatus(RepairStatus.PENDING);
+        model.addAttribute("repairs", repairs);
+        return "repair/pending";
+    }
+
+    @GetMapping("/processing")
+    public String processing(Model model) {
+        List<Repair> repairs = repairService.findByStatus(RepairStatus.PROCESSING);
+        model.addAttribute("repairs", repairs);
+        return "repair/processing";
+    }
+
+    @GetMapping("/add")
+    public String addForm(Model model) {
+        model.addAttribute("repair", new Repair());
+        return "repair/form";
+    }
+
+    @GetMapping("/view/{id}")
+    public String view(@PathVariable Long id, Model model) {
+        repairService.findById(id).ifPresent(repair -> model.addAttribute("repair", repair));
+        return "repair/view";
+    }
+
+    @PostMapping("/save")
+    public String save(@ModelAttribute Repair repair) {
+        repairService.save(repair);
+        return "redirect:/repair/list";
+    }
+
+    @GetMapping("/delete/{id}")
+    public String delete(@PathVariable Long id) {
+        repairService.deleteById(id);
+        return "redirect:/repair/list";
+    }
+}
