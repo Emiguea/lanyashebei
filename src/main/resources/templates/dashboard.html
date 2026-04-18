@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>仪表盘 - 高校宿舍管理系统</title>
+    <th:block th:replace="~{fragments/layout :: head}"></th:block>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+
+<div class="main-content">
+    <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+    
+    <div class="page-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="mb-0">仪表盘</h3>
+                <p class="text-muted mb-0">欢迎使用高校宿舍管理系统</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="stat-label mb-1">学生总数</p>
+                            <p class="stat-value mb-0" th:text="${stats.totalStudents} ?: 0">0</p>
+                        </div>
+                        <i class="bi bi-person-badge stat-icon"></i>
+                    </div>
+                    <div class="d-flex align-items-center mt-3">
+                        <i class="bi bi-arrow-up text-success me-1"></i>
+                        <span class="small">入住率: <span th:text="${#numbers.formatDecimal(occupancy.occupancyRate, 1, 1)} ?: 0">0</span>%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card blue">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="stat-label mb-1">已入住</p>
+                            <p class="stat-value mb-0" th:text="${stats.checkedInStudents} ?: 0">0</p>
+                        </div>
+                        <i class="bi bi-house-check stat-icon"></i>
+                    </div>
+                    <div class="d-flex align-items-center mt-3">
+                        <i class="bi bi-person me-1"></i>
+                        <span class="small">未入住: <span th:text="${stats.checkedOutStudents} ?: 0">0</span>人</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card green">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="stat-label mb-1">待处理请假</p>
+                            <p class="stat-value mb-0" th:text="${stats.pendingLeaves} ?: 0">0</p>
+                        </div>
+                        <i class="bi bi-clock stat-icon"></i>
+                    </div>
+                    <div class="d-flex align-items-center mt-3">
+                        <i class="bi bi-check-circle me-1"></i>
+                        <span class="small">已通过: <span th:text="${stats.approvedLeaves} ?: 0">0</span></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card orange">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="stat-label mb-1">待处理报修</p>
+                            <p class="stat-value mb-0" th:text="${stats.pendingRepairs} ?: 0">0</p>
+                        </div>
+                        <i class="bi bi-wrench stat-icon"></i>
+                    </div>
+                    <div class="d-flex align-items-center mt-3">
+                        <i class="bi bi-tools me-1"></i>
+                        <span class="small">处理中: <span th:text="${stats.processingRepairs} ?: 0">0</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-xl-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-graph-up me-2"></i>数据统计
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="mainChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-info-circle me-2"></i>快速信息
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <span>
+                                    <i class="bi bi-houses me-2 text-primary"></i>
+                                    宿舍楼数量
+                                </span>
+                                <span class="badge bg-primary rounded-pill" th:text="${stats.totalBuildings} ?: 0">0</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <span>
+                                    <i class="bi bi-door-open me-2 text-success"></i>
+                                    宿舍总数
+                                </span>
+                                <span class="badge bg-success rounded-pill" th:text="${stats.totalDormitories} ?: 0">0</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <span>
+                                    <i class="bi bi-check-circle me-2 text-info"></i>
+                                    可用宿舍
+                                </span>
+                                <span class="badge bg-info rounded-pill" th:text="${stats.availableDormitories} ?: 0">0</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <span>
+                                    <i class="bi bi-person-plus me-2 text-warning"></i>
+                                    当前访客
+                                </span>
+                                <span class="badge bg-warning rounded-pill" th:text="${stats.currentVisitors} ?: 0">0</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                <span>
+                                    <i class="bi bi-door-closed me-2 text-danger"></i>
+                                    已完成报修
+                                </span>
+                                <span class="badge bg-danger rounded-pill" th:text="${stats.completedRepairs} ?: 0">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-xl-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-box-arrow-left me-2"></i>最近请假申请
+                        </h6>
+                        <a th:href="@{/leave/list}" class="btn btn-sm btn-outline-primary">
+                            查看全部 <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info text-center" th:if="${stats.pendingLeaves == null or stats.pendingLeaves == 0}">
+                            <i class="bi bi-info-circle me-2"></i>暂无待审批的请假申请
+                        </div>
+                        <div class="table-responsive" th:if="${stats.pendingLeaves != null and stats.pendingLeaves > 0}">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>申请人</th>
+                                        <th>类型</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>--</td>
+                                        <td>--</td>
+                                        <td><span class="badge badge-pending">待审批</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-6">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">
+                            <i class="bi bi-wrench me-2"></i>最近报修申请
+                        </h6>
+                        <a th:href="@{/repair/list}" class="btn btn-sm btn-outline-primary">
+                            查看全部 <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info text-center" th:if="${stats.pendingRepairs == null or stats.pendingRepairs == 0}">
+                            <i class="bi bi-info-circle me-2"></i>暂无待处理的报修申请
+                        </div>
+                        <div class="table-responsive" th:if="${stats.pendingRepairs != null and stats.pendingRepairs > 0}">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>报修单号</th>
+                                        <th>类型</th>
+                                        <th>状态</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>--</td>
+                                        <td>--</td>
+                                        <td><span class="badge badge-pending">待处理</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: body}"></th:block>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var ctx = document.getElementById('mainChart').getContext('2d');
+    
+    var stats = /*[[${stats}]]*/ {};
+    var occupancy = /*[[${occupancy}]]*/ {};
+    
+    var chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['学生总数', '已入住', '宿舍总数', '可用宿舍', '待处理请假', '待处理报修'],
+            datasets: [{
+                label: '数量',
+                data: [
+                    stats.totalStudents || 0,
+                    stats.checkedInStudents || 0,
+                    stats.totalDormitories || 0,
+                    stats.availableDormitories || 0,
+                    stats.pendingLeaves || 0,
+                    stats.pendingRepairs || 0
+                ],
+                backgroundColor: [
+                    'rgba(67, 97, 238, 0.8)',
+                    'rgba(79, 172, 254, 0.8)',
+                    'rgba(67, 233, 123, 0.8)',
+                    'rgba(56, 249, 215, 0.8)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(250, 112, 154, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(67, 97, 238, 1)',
+                    'rgba(79, 172, 254, 1)',
+                    'rgba(67, 233, 123, 1)',
+                    'rgba(56, 249, 215, 1)',
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(250, 112, 154, 1)'
+                ],
+                borderWidth: 1,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: '系统数据概览',
+                    font: {
+                        size: 16,
+                        weight: 'bold'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+
+</body>
+</html>
