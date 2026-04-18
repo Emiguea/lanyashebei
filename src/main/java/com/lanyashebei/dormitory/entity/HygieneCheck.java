@@ -43,7 +43,7 @@ public class HygieneCheck {
     private String comment;
     
     @Column(name = "has_violation")
-    private Boolean hasViolation = false;
+    private Boolean violation = false;
     
     @Column(name = "violation_content", columnDefinition = "TEXT")
     private String violationContent;
@@ -159,12 +159,12 @@ public class HygieneCheck {
         this.comment = comment;
     }
 
-    public Boolean getHasViolation() {
-        return hasViolation;
+    public Boolean isViolation() {
+        return violation;
     }
 
-    public void setHasViolation(Boolean hasViolation) {
-        this.hasViolation = hasViolation;
+    public void setViolation(Boolean violation) {
+        this.violation = violation;
     }
 
     public String getViolationContent() {

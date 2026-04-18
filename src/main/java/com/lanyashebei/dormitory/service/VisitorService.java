@@ -64,7 +64,7 @@ public class VisitorService {
 
     public Visitor checkIn(Visitor visitor, User registerBy) {
         visitor.setCheckInTime(LocalDateTime.now());
-        visitor.setIsCheckedOut(false);
+        visitor.setCheckedOut(false);
         visitor.setRegisterBy(registerBy);
         if (visitor.getStudent() != null) {
             visitor.setDormitory(visitor.getStudent().getDormitory());
@@ -75,7 +75,7 @@ public class VisitorService {
     public Visitor checkOut(Long id) {
         return visitorRepository.findById(id)
                 .map(visitor -> {
-                    visitor.setIsCheckedOut(true);
+                    visitor.setCheckedOut(true);
                     visitor.setCheckOutTime(LocalDateTime.now());
                     return visitorRepository.save(visitor);
                 })

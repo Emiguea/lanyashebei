@@ -41,7 +41,7 @@ public class CounselorController {
         return "redirect:/counselor/list";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
         counselorService.deleteById(id);
         return "redirect:/counselor/list";

@@ -40,7 +40,7 @@ public class Visitor {
     private LocalDateTime checkOutTime;
     
     @Column(name = "is_checked_out")
-    private Boolean isCheckedOut = false;
+    private Boolean checkedOut = false;
     
     @Column(columnDefinition = "TEXT")
     private String remark;
@@ -149,12 +149,12 @@ public class Visitor {
         this.checkOutTime = checkOutTime;
     }
 
-    public Boolean getIsCheckedOut() {
-        return isCheckedOut;
+    public Boolean isCheckedOut() {
+        return checkedOut;
     }
 
-    public void setIsCheckedOut(Boolean isCheckedOut) {
-        this.isCheckedOut = isCheckedOut;
+    public void setCheckedOut(Boolean checkedOut) {
+        this.checkedOut = checkedOut;
     }
 
     public String getRemark() {

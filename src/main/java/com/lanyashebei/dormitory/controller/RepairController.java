@@ -56,7 +56,7 @@ public class RepairController {
         return "redirect:/repair/list";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
         repairService.deleteById(id);
         return "redirect:/repair/list";

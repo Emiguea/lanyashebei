@@ -58,7 +58,7 @@ public class DormitoryBuildingService {
                     dormitory.setRoomNo(String.format("%d%02d", floor, room));
                     dormitory.setBedCount(4);
                     dormitory.setOccupiedCount(0);
-                    dormitory.setIsAvailable(true);
+                    dormitory.setAvailable(true);
                     dormitory.setRoomType("四人间");
                     dormitoryRepository.save(dormitory);
                 }

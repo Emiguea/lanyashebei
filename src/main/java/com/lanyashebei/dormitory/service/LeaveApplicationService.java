@@ -100,7 +100,7 @@ public class LeaveApplicationService {
     public LeaveApplication checkReturn(Long id) {
         return leaveRepository.findById(id)
                 .map(leave -> {
-                    leave.setIsReturned(true);
+                    leave.setReturned(true);
                     leave.setReturnTime(LocalDateTime.now());
                     return leaveRepository.save(leave);
                 })

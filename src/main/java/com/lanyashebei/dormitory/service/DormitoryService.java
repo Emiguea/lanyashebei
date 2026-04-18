@@ -38,8 +38,8 @@ public class DormitoryService {
     }
 
     @Transactional(readOnly = true)
-    public List<Dormitory> findByIsAvailable(Boolean isAvailable) {
-        return dormitoryRepository.findByIsAvailable(isAvailable);
+    public List<Dormitory> findByAvailable(Boolean available) {
+        return dormitoryRepository.findByIsAvailable(available);
     }
 
     @Transactional(readOnly = true)
@@ -68,7 +68,7 @@ public class DormitoryService {
                     dormitory.setBedCount(updatedDormitory.getBedCount());
                     dormitory.setOccupiedCount(updatedDormitory.getOccupiedCount());
                     dormitory.setRoomType(updatedDormitory.getRoomType());
-                    dormitory.setIsAvailable(updatedDormitory.getIsAvailable());
+                    dormitory.setAvailable(updatedDormitory.isAvailable());
                     return dormitoryRepository.save(dormitory);
                 })
                 .orElseThrow(() -> new RuntimeException("宿舍不存在"));
@@ -82,7 +82,7 @@ public class DormitoryService {
                     }
                     dormitory.setOccupiedCount(dormitory.getOccupiedCount() + 1);
                     if (dormitory.getOccupiedCount() >= dormitory.getBedCount()) {
-                        dormitory.setIsAvailable(false);
+                        dormitory.setAvailable(false);
                     }
                     return dormitoryRepository.save(dormitory);
                 })
@@ -97,7 +97,7 @@ public class DormitoryService {
                     }
                     dormitory.setOccupiedCount(dormitory.getOccupiedCount() - 1);
                     if (dormitory.getOccupiedCount() < dormitory.getBedCount()) {
-                        dormitory.setIsAvailable(true);
+                        dormitory.setAvailable(true);
                     }
                     return dormitoryRepository.save(dormitory);
                 })

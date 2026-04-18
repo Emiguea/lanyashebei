@@ -33,7 +33,7 @@ public class Student extends User {
     private Integer bedNo;
     
     @Column(name = "is_checked_in")
-    private Boolean isCheckedIn = false;
+    private Boolean checkedIn = false;
 
     public Student() {
         this.setRole(Role.STUDENT);
@@ -103,11 +103,11 @@ public class Student extends User {
         this.bedNo = bedNo;
     }
 
-    public Boolean getIsCheckedIn() {
-        return isCheckedIn;
+    public Boolean isCheckedIn() {
+        return checkedIn;
     }
 
-    public void setIsCheckedIn(Boolean isCheckedIn) {
-        this.isCheckedIn = isCheckedIn;
+    public void setCheckedIn(Boolean checkedIn) {
+        this.checkedIn = checkedIn;
     }
 }

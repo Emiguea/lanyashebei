@@ -96,7 +96,7 @@ public class HygieneCheckService {
                     check.setTableScore(updatedCheck.getTableScore());
                     check.setWindowScore(updatedCheck.getWindowScore());
                     check.setComment(updatedCheck.getComment());
-                    check.setHasViolation(updatedCheck.getHasViolation());
+                    check.setViolation(updatedCheck.isViolation());
                     check.setViolationContent(updatedCheck.getViolationContent());
                     check.setCheckType(updatedCheck.getCheckType());
                     return save(check);

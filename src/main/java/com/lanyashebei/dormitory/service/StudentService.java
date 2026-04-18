@@ -121,7 +121,7 @@ public class StudentService {
                 .map(student -> {
                     student.setDormitory(dormitory);
                     student.setBedNo(bedNo);
-                    student.setIsCheckedIn(true);
+                    student.setCheckedIn(true);
                     return studentRepository.save(student);
                 })
                 .orElseThrow(() -> new RuntimeException("学生不存在"));
@@ -132,7 +132,7 @@ public class StudentService {
                 .map(student -> {
                     student.setDormitory(null);
                     student.setBedNo(null);
-                    student.setIsCheckedIn(false);
+                    student.setCheckedIn(false);
                     return studentRepository.save(student);
                 })
                 .orElseThrow(() -> new RuntimeException("学生不存在"));

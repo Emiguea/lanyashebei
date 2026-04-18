@@ -54,7 +54,7 @@ public class VisitorController {
         return "redirect:/visitor/current";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
         visitorService.deleteById(id);
         return "redirect:/visitor/list";

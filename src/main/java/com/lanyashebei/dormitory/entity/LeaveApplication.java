@@ -50,7 +50,7 @@ public class LeaveApplication {
     private String rejectReason;
     
     @Column(name = "is_returned")
-    private Boolean isReturned = false;
+    private Boolean returned = false;
     
     @Column(name = "return_time")
     private LocalDateTime returnTime;
@@ -171,12 +171,12 @@ public class LeaveApplication {
         this.rejectReason = rejectReason;
     }
 
-    public Boolean getIsReturned() {
-        return isReturned;
+    public Boolean isReturned() {
+        return returned;
     }
 
-    public void setIsReturned(Boolean isReturned) {
-        this.isReturned = isReturned;
+    public void setReturned(Boolean returned) {
+        this.returned = returned;
     }
 
     public LocalDateTime getReturnTime() {

@@ -94,11 +94,14 @@
                                            class="btn btn-outline-primary" title="编辑">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <button type="button" class="btn btn-outline-danger" 
-                                                title="删除"
-                                                onclick="confirmDelete('@{/student/delete/{id}(id=${student.id})}')">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
+                                        <form th:action="@{/student/delete/{id}(id=${student.id})}" 
+                                              method="post" style="display: inline;"
+                                              onsubmit="return confirm('确定要删除该学生信息吗？此操作不可恢复。');">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
                                     </div>
                                 </td>
                             </tr>

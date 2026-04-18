@@ -48,7 +48,7 @@ public class DormitoryController {
         return "redirect:/dormitory/list";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
         dormitoryService.deleteById(id);
         return "redirect:/dormitory/list";

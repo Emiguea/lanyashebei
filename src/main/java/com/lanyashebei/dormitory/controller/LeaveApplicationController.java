@@ -63,7 +63,7 @@ public class LeaveApplicationController {
         return "redirect:/leave/list";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
         leaveService.deleteById(id);
         return "redirect:/leave/list";

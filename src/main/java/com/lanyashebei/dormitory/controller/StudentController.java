@@ -41,7 +41,7 @@ public class StudentController {
         return "redirect:/student/list";
     }
 
-    @GetMapping("/delete/{id}")
+    @PostMapping("/delete/{id}")
     public String delete(@PathVariable Long id) {
         studentService.deleteById(id);
         return "redirect:/student/list";

@@ -31,7 +31,7 @@ public class Dormitory {
     private String roomType;
     
     @Column(name = "is_available")
-    private Boolean isAvailable = true;
+    private Boolean available = true;
     
     @OneToMany(mappedBy = "dormitory", fetch = FetchType.LAZY)
     private List<Student> students;
@@ -109,12 +109,12 @@ public class Dormitory {
         this.roomType = roomType;
     }
 
-    public Boolean getIsAvailable() {
-        return isAvailable;
+    public Boolean isAvailable() {
+        return available;
     }
 
-    public void setIsAvailable(Boolean isAvailable) {
-        this.isAvailable = isAvailable;
+    public void setAvailable(Boolean available) {
+        this.available = available;
     }
 
     public List<Student> getStudents() {
