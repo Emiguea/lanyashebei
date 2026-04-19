@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>数据统计 - 高校宿舍管理系统</title>
+    <th:block th:replace="~{fragments/layout :: head}"></th:block>
+    <style>
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        .stat-card-large {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        .stat-card-large .stat-value {
+            font-size: 3rem;
+            font-weight: bold;
+        }
+        .stat-card-large .stat-label {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+
+<div class="main-content">
+    <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+    
+    <div class="page-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="mb-0">数据统计</h3>
+                <p class="text-muted mb-0">系统数据可视化展示</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card-large">
+                    <div class="stat-value" th:text="${stats.totalStudents} ?: 0">0</div>
+                    <div class="stat-label">学生总数</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card-large blue">
+                    <div class="stat-value" th:text="${stats.checkedInStudents} ?: 0">0</div>
+                    <div class="stat-label">已入住学生</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card-large green">
+                    <div class="stat-value" th:text="${stats.totalDormitories} ?: 0">0</div>
+                    <div class="stat-label">宿舍总数</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card-large orange">
+                    <div class="stat-value" th:text="${stats.totalBuildings} ?: 0">0</div>
+                    <div class="stat-label">宿舍楼数量</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-pie-chart me-2"></i>入住率统计
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="occupancyChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-bar-chart me-2"></i>离返校审批统计
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="leaveChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-bar-chart me-2"></i>报修状态统计
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="repairChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-xl-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-info-circle me-2"></i>详细数据
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <td class="fw-bold">总床位数</td>
+                                    <td th:text="${occupancy.totalBeds} ?: 0">0</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">已占用床位</td>
+                                    <td th:text="${occupancy.occupiedBeds} ?: 0">0</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">入住率</td>
+                                    <td>
+                                        <span th:text="${#numbers.formatDecimal(occupancy.occupancyRate, 1, 1)} ?: 0">0</span>%
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">待处理请假</td>
+                                    <td>
+                                        <span class="badge badge-pending" th:text="${stats.pendingLeaves} ?: 0">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">已通过请假</td>
+                                    <td>
+                                        <span class="badge badge-approved" th:text="${stats.approvedLeaves} ?: 0">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">已拒绝请假</td>
+                                    <td>
+                                        <span class="badge badge-rejected" th:text="${stats.rejectedLeaves} ?: 0">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">待处理报修</td>
+                                    <td>
+                                        <span class="badge badge-pending" th:text="${stats.pendingRepairs} ?: 0">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">处理中报修</td>
+                                    <td>
+                                        <span class="badge badge-processing" th:text="${stats.processingRepairs} ?: 0">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">已完成报修</td>
+                                    <td>
+                                        <span class="badge badge-completed" th:text="${stats.completedRepairs} ?: 0">0</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-bold">当前访客</td>
+                                    <td>
+                                        <span class="badge bg-info" th:text="${stats.currentVisitors} ?: 0">0</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: body}"></th:block>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var stats = /*[[${stats}]]*/ {};
+    var occupancy = /*[[${occupancy}]]*/ {};
+    
+    var occupancyCtx = document.getElementById('occupancyChart').getContext('2d');
+    var leaveCtx = document.getElementById('leaveChart').getContext('2d');
+    var repairCtx = document.getElementById('repairChart').getContext('2d');
+    
+    new Chart(occupancyCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['已入住', '空床位'],
+            datasets: [{
+                data: [
+                    occupancy.occupiedBeds || 0,
+                    (occupancy.totalBeds || 0) - (occupancy.occupiedBeds || 0)
+                ],
+                backgroundColor: [
+                    'rgba(67, 97, 238, 0.8)',
+                    'rgba(230, 230, 230, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(67, 97, 238, 1)',
+                    'rgba(230, 230, 230, 1)'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: true,
+                    text: '床位使用情况'
+                }
+            }
+        }
+    });
+    
+    new Chart(leaveCtx, {
+        type: 'bar',
+        data: {
+            labels: ['待审批', '已通过', '已拒绝'],
+            datasets: [{
+                label: '数量',
+                data: [
+                    stats.pendingLeaves || 0,
+                    stats.approvedLeaves || 0,
+                    stats.rejectedLeaves || 0
+                ],
+                backgroundColor: [
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(220, 53, 69, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(40, 167, 69, 1)',
+                    'rgba(220, 53, 69, 1)'
+                ],
+                borderWidth: 1,
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: '离返校审批统计'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    new Chart(repairCtx, {
+        type: 'polarArea',
+        data: {
+            labels: ['待处理', '处理中', '已完成'],
+            datasets: [{
+                data: [
+                    stats.pendingRepairs || 0,
+                    stats.processingRepairs || 0,
+                    stats.completedRepairs || 0
+                ],
+                backgroundColor: [
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(23, 162, 184, 0.8)',
+                    'rgba(40, 167, 69, 0.8)'
+                ],
+                borderColor: [
+                    'rgba(255, 193, 7, 1)',
+                    'rgba(23, 162, 184, 1)',
+                    'rgba(40, 167, 69, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                title: {
+                    display: true,
+                    text: '报修状态分布'
+                }
+            }
+        }
+    });
+});
+</script>
+
+</body>
+</html>
