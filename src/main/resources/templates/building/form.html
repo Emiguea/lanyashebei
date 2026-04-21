@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${building.id == null} ? '添加宿舍楼' : '编辑宿舍楼'">添加宿舍楼</title>
+    <th:block th:replace="~{fragments/layout :: head}"></th:block>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+
+<div class="main-content">
+    <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+    
+    <div class="page-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="mb-0" th:text="${building.id == null} ? '添加宿舍楼' : '编辑宿舍楼'">添加宿舍楼</h3>
+                <p class="text-muted mb-0">填写宿舍楼基本信息</p>
+            </div>
+            <div>
+                <a th:href="@{/building/list}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>返回列表
+                </a>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-houses me-2"></i>基本信息
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/building/save}" method="post" th:object="${building}">
+                            <input type="hidden" th:field="*{id}" />
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">楼号 <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{buildingNo}" class="form-control" 
+                                           placeholder="请输入楼号，如：1号楼" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">名称 <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{name}" class="form-control" 
+                                           placeholder="请输入宿舍楼名称" required />
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">楼层数</label>
+                                    <input type="number" th:field="*{floors}" class="form-control" 
+                                           placeholder="请输入楼层数" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">每层房间数</label>
+                                    <input type="number" th:field="*{roomsPerFloor}" class="form-control" 
+                                           placeholder="请输入每层房间数" />
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">性别类型</label>
+                                    <select th:field="*{genderType}" class="form-select">
+                                        <option value="">请选择</option>
+                                        <option th:value="MALE" th:text="男生宿舍">男生宿舍</option>
+                                        <option th:value="FEMALE" th:text="女生宿舍">女生宿舍</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">位置</label>
+                                    <input type="text" th:field="*{location}" class="form-control" 
+                                           placeholder="请输入位置信息" />
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">管理员</label>
+                                    <input type="text" th:field="*{manager}" class="form-control" 
+                                           placeholder="请输入管理员姓名" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">管理员电话</label>
+                                    <input type="tel" th:field="*{managerPhone}" class="form-control" 
+                                           placeholder="请输入管理员电话" />
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                保存后系统会自动根据楼层数和每层房间数生成对应的宿舍房间。
+                            </div>
+                            
+                            <div class="d-flex justify-content-end">
+                                <button type="button" class="btn btn-outline-secondary me-2" 
+                                        onclick="window.history.back()">
+                                    <i class="bi bi-x me-2"></i>取消
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>保存
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: body}"></th:block>
+
+</body>
+</html>

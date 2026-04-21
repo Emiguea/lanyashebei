@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${student.id == null} ? '添加学生' : '编辑学生'">添加学生 - 高校宿舍管理系统</title>
+    <th:block th:replace="~{fragments/layout :: head}"></th:block>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+
+<div class="main-content">
+    <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+    
+    <div class="page-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="mb-0" th:text="${student.id == null} ? '添加学生' : '编辑学生'">添加学生</h3>
+                <p class="text-muted mb-0">填写学生基本信息</p>
+            </div>
+            <div>
+                <a th:href="@{/student/list}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>返回列表
+                </a>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-person-badge me-2"></i>基本信息
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/student/save}" method="post" th:object="${student}">
+                            <input type="hidden" th:field="*{id}" />
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">用户名 <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{username}" class="form-control" 
+                                           placeholder="请输入用户名" required />
+                                    <div class="form-text">用于登录系统的用户名</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">密码 <span class="text-danger">*</span></label>
+                                    <input type="password" th:field="*{password}" class="form-control" 
+                                           placeholder="请输入密码" 
+                                           th:required="${student.id == null}" />
+                                    <div class="form-text" th:if="${student.id != null}">留空则不修改密码</div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">学号 <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{studentNo}" class="form-control" 
+                                           placeholder="请输入学号" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{name}" class="form-control" 
+                                           placeholder="请输入姓名" required />
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">性别 <span class="text-danger">*</span></label>
+                                    <select th:field="*{gender}" class="form-select" required>
+                                        <option value="">请选择性别</option>
+                                        <option th:value="MALE" th:text="男">男</option>
+                                        <option th:value="FEMALE" th:text="女">女</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">联系电话</label>
+                                    <input type="tel" th:field="*{phone}" class="form-control" 
+                                           placeholder="请输入联系电话" />
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">院系 <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{department}" class="form-control" 
+                                           placeholder="请输入院系" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">专业 <span class="text-danger">*</span></label>
+                                    <input type="text" th:field="*{major}" class="form-control" 
+                                           placeholder="请输入专业" required />
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">班级</label>
+                                    <input type="text" th:field="*{className}" class="form-control" 
+                                           placeholder="请输入班级" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">年级</label>
+                                    <input type="text" th:field="*{grade}" class="form-control" 
+                                           placeholder="请输入年级" />
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-12">
+                                    <label class="form-label">邮箱</label>
+                                    <input type="email" th:field="*{email}" class="form-control" 
+                                           placeholder="请输入邮箱地址" />
+                                </div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end">
+                                <button type="button" class="btn btn-outline-secondary me-2" 
+                                        onclick="window.history.back()">
+                                    <i class="bi bi-x me-2"></i>取消
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-lg me-2"></i>保存
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-info-circle me-2"></i>提示信息
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            <strong>提示：</strong>
+                        </div>
+                        <ul class="list-group list-group-flush small">
+                            <li class="list-group-item px-0">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                用户名是登录系统的唯一标识
+                            </li>
+                            <li class="list-group-item px-0">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                学号用于区分不同的学生
+                            </li>
+                            <li class="list-group-item px-0">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                带 <span class="text-danger">*</span> 的字段为必填项
+                            </li>
+                            <li class="list-group-item px-0">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                编辑学生时，密码留空则不修改
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: body}"></th:block>
+
+</body>
+</html>

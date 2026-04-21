@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>访客记录 - 高校宿舍管理系统</title>
+    <th:block th:replace="~{fragments/layout :: head}"></th:block>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+
+<div class="main-content">
+    <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+    
+    <div class="page-content">
+        <div th:if="${successMessage != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle me-2"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="mb-0">
+                    <i class="bi bi-clock-history text-primary me-2"></i>访客记录
+                </h3>
+                <p class="text-muted mb-0">查看所有访客历史记录</p>
+            </div>
+            <div>
+                <a th:href="@{/visitor/current}" class="btn btn-outline-secondary">
+                    <i class="bi bi-people me-2"></i>当前访客
+                </a>
+                <a th:href="@{/visitor/add}" th:if="${canManage}" class="btn btn-primary ms-2">
+                    <i class="bi bi-plus-lg me-2"></i>新登记
+                </a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">
+                    <i class="bi bi-list me-2"></i>访客列表
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info text-center" th:if="${visitors == null or visitors.isEmpty()}">
+                    <i class="bi bi-info-circle me-2"></i>暂无访客记录
+                </div>
+                
+                <div class="table-responsive" th:if="${visitors != null and !visitors.isEmpty()}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>来访编号</th>
+                                <th>访客姓名</th>
+                                <th>联系电话</th>
+                                <th>被访学生</th>
+                                <th>访问宿舍</th>
+                                <th>进入时间</th>
+                                <th>离开时间</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="visitor : ${visitors}">
+                                <td>
+                                    <span class="badge bg-secondary" th:text="${visitor.visitNo}">VS001</span>
+                                </td>
+                                <td th:text="${visitor.name}">张三</td>
+                                <td th:text="${visitor.phone} ?: '--'">--</td>
+                                <td>
+                                    <span th:if="${visitor.student != null}" th:text="${visitor.student.name}">李四</span>
+                                    <span th:unless="${visitor.student != null}" class="text-muted">--</span>
+                                </td>
+                                <td>
+                                    <span th:if="${visitor.dormitory != null}">
+                                        <span th:text="${visitor.dormitory.building?.buildingName} ?: '--'">1号楼</span>
+                                        <span> </span>
+                                        <span th:text="${visitor.dormitory.roomNo}">101</span>
+                                    </span>
+                                    <span th:unless="${visitor.dormitory != null}" class="text-muted">--</span>
+                                </td>
+                                <td th:text="${#temporals.format(visitor.checkInTime, 'MM-dd HH:mm')}">--</td>
+                                <td>
+                                    <span th:if="${visitor.checkOutTime != null}" th:text="${#temporals.format(visitor.checkOutTime, 'MM-dd HH:mm')}">--</span>
+                                    <span th:unless="${visitor.checkOutTime != null}" class="text-muted">--</span>
+                                </td>
+                                <td>
+                                    <span th:if="${visitor.isCheckedOut()}" class="badge bg-secondary">已离开</span>
+                                    <span th:unless="${visitor.isCheckedOut()}">
+                                        <span th:if="${visitor.isCurrentlyOverdue()}" class="badge bg-danger">超时</span>
+                                        <span th:unless="${visitor.isCurrentlyOverdue()}" class="badge bg-success">在访中</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a th:href="@{/visitor/view/{id}(id=${visitor.id})}" 
+                                           class="btn btn-outline-info" title="查看详情">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <form th:action="@{/visitor/delete/{id}(id=${visitor.id})}" 
+                                              method="post" style="display: inline;"
+                                              onsubmit="return confirm('确定要删除该访客记录吗？此操作不可恢复。');"
+                                              th:if="${canManage}">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="删除">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: body}"></th:block>
+
+</body>
+</html>
