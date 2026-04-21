@@ -36,6 +36,9 @@ public class StatisticsService {
     private VisitorRepository visitorRepository;
     
     @Autowired
+    private VisitorReminderRepository reminderRepository;
+    
+    @Autowired
     private HygieneCheckRepository hygieneCheckRepository;
 
     public Map<String, Object> getDashboardStats() {
@@ -58,6 +61,8 @@ public class StatisticsService {
         stats.put("completedRepairs", repairRepository.findByStatus(RepairStatus.COMPLETED).size());
         
         stats.put("currentVisitors", visitorRepository.findByIsCheckedOut(false).size());
+        stats.put("overdueVisitors", visitorRepository.countOverdueVisitors());
+        stats.put("unreadVisitorReminders", reminderRepository.countUnread());
         
         return stats;
     }

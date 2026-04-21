@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>访客登记 - 高校宿舍管理系统</title>
+    <th:block th:replace="~{fragments/layout :: head}"></th:block>
+    <style>
+        .form-section {
+            border-left: 3px solid #0d6efd;
+            padding-left: 15px;
+            margin-bottom: 20px;
+        }
+        .time-info {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<th:block th:replace="~{fragments/layout :: sidebar}"></th:block>
+
+<div class="main-content">
+    <th:block th:replace="~{fragments/layout :: navbar}"></th:block>
+    
+    <div class="page-content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="mb-0">
+                    <i class="bi bi-person-plus text-primary me-2"></i>访客登记
+                </h3>
+                <p class="text-muted mb-0">登记外来人员进出信息</p>
+            </div>
+            <div>
+                <a th:href="@{/visitor/current}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>返回
+                </a>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="bi bi-file-earmark-text me-2"></i>访客信息登记
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/visitor/save}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                            <input type="hidden" th:field="*{visitor.id}" />
+                            
+                            <div class="form-section">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-person me-2"></i>基本信息
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">访客姓名 <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" 
+                                               th:field="*{visitor.name}" 
+                                               placeholder="请输入访客姓名"
+                                               required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">联系电话</label>
+                                        <input type="tel" class="form-control" 
+                                               th:field="*{visitor.phone}" 
+                                               placeholder="请输入联系电话">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">身份证号</label>
+                                        <input type="text" class="form-control" 
+                                               th:field="*{visitor.idCard}" 
+                                               placeholder="请输入身份证号">
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">来访目的</label>
+                                        <select class="form-select" th:field="*{visitor.visitPurpose}">
+                                            <option value="">请选择</option>
+                                            <option value="探亲">探亲</option>
+                                            <option value="访友">访友</option>
+                                            <option value="公务">公务</option>
+                                            <option value="维修">维修</option>
+                                            <option value="送货">送货</option>
+                                            <option value="其他">其他</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-section">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-house-door me-2"></i>访问信息
+                                </h6>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label">被访学生</label>
+                                        <select class="form-select" name="studentId">
+                                            <option value="">请选择学生</option>
+                                            <option th:each="student : ${students}" 
+                                                    th:value="${student.id}"
+                                                    th:text="${student.name} + ' - ' + (${student.dormitory} != null ? (${student.dormitory.building?.buildingName} + ' ' + ${student.dormitory.roomNo}) : '未分配宿舍')">
+                                            </option>
+                                        </select>
+                                        <div class="form-text">选择被访的学生，系统将自动关联其宿舍</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-section">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-clock me-2"></i>时间信息
+                                </h6>
+                                <div class="time-info">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">进入时间</label>
+                                            <input type="datetime-local" class="form-control" 
+                                                   th:field="*{visitor.checkInTime}" 
+                                                   required>
+                                            <div class="form-text">访客进入宿舍的时间</div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">预计离开时间</label>
+                                            <input type="datetime-local" class="form-control" 
+                                                   th:field="*{visitor.expectedLeaveTime}">
+                                            <div class="form-text">超时未离开将自动触发提醒（默认4小时）</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">备注</label>
+                                <textarea class="form-control" 
+                                          th:field="*{visitor.remark}" 
+                                          rows="3"
+                                          placeholder="其他需要记录的信息"></textarea>
+                            </div>
+                            
+                            <div class="d-flex justify-content-end gap-2">
+                                <a th:href="@{/visitor/current}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle me-2"></i>取消
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle me-2"></i>确认登记
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">
+                            <i class="bi bi-info-circle me-2"></i>登记须知
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                请准确填写访客信息
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle text-success me-2"></i>
+                                预计离开时间默认为4小时后
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-exclamation-circle text-warning me-2"></i>
+                                超时未离将自动发送提醒
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-exclamation-circle text-warning me-2"></i>
+                                访客离开时请及时办理离开登记
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header bg-warning text-dark">
+                        <h6 class="mb-0">
+                            <i class="bi bi-exclamation-triangle me-2"></i>超时提醒规则
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="small">
+                            <p class="mb-2"><strong>首次提醒：</strong>超时时立即发送</p>
+                            <p class="mb-2"><strong>后续提醒：</strong>每30分钟提醒一次</p>
+                            <p class="mb-0"><strong>紧急提醒：</strong>3次提醒后升级为紧急</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: body}"></th:block>
+
+</body>
+</html>
