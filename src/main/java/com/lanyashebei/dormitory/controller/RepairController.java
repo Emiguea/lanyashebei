@@ -7,8 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/repair")
@@ -45,8 +47,13 @@ public class RepairController {
     }
 
     @GetMapping("/view/{id}")
-    public String view(@PathVariable Long id, Model model) {
-        repairService.findById(id).ifPresent(repair -> model.addAttribute("repair", repair));
+    public String view(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Optional<Repair> repairOpt = repairService.findById(id);
+        if (repairOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "报修记录不存在或已被删除");
+            return "redirect:/repair/list";
+        }
+        model.addAttribute("repair", repairOpt.get());
         return "repair/view";
     }
 

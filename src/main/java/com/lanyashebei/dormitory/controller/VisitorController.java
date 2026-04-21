@@ -109,18 +109,22 @@ public class VisitorController {
     }
 
     @GetMapping("/view/{id}")
-    public String view(@PathVariable Long id, Model model) {
+    public String view(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
         Optional<Visitor> visitorOpt = visitorService.findById(id);
-        if (visitorOpt.isPresent()) {
-            Visitor visitor = visitorOpt.get();
-            model.addAttribute("visitor", visitor);
-            model.addAttribute("canManage", SecurityUtils.canManageAllData());
-            
-            if (SecurityUtils.canManageAllData()) {
-                List<VisitorReminder> reminders = visitorReminderService.getRemindersByVisitor(visitor);
-                model.addAttribute("reminders", reminders);
-            }
+        if (visitorOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "访客记录不存在或已被删除");
+            return "redirect:/visitor/list";
         }
+        
+        Visitor visitor = visitorOpt.get();
+        model.addAttribute("visitor", visitor);
+        model.addAttribute("canManage", SecurityUtils.canManageAllData());
+        
+        if (SecurityUtils.canManageAllData()) {
+            List<VisitorReminder> reminders = visitorReminderService.getRemindersByVisitor(visitor);
+            model.addAttribute("reminders", reminders);
+        }
+        
         return "visitor/view";
     }
     

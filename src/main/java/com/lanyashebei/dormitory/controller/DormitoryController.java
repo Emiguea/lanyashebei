@@ -8,8 +8,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/dormitory")
@@ -36,8 +38,13 @@ public class DormitoryController {
     }
 
     @GetMapping("/edit/{id}")
-    public String editForm(@PathVariable Long id, Model model) {
-        dormitoryService.findById(id).ifPresent(dormitory -> model.addAttribute("dormitory", dormitory));
+    public String editForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Optional<Dormitory> dormOpt = dormitoryService.findById(id);
+        if (dormOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "宿舍记录不存在或已被删除");
+            return "redirect:/dormitory/list";
+        }
+        model.addAttribute("dormitory", dormOpt.get());
         model.addAttribute("buildings", buildingService.findAll());
         return "dormitory/form";
     }
@@ -55,8 +62,13 @@ public class DormitoryController {
     }
 
     @GetMapping("/view/{id}")
-    public String view(@PathVariable Long id, Model model) {
-        dormitoryService.findById(id).ifPresent(dormitory -> model.addAttribute("dormitory", dormitory));
+    public String view(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Optional<Dormitory> dormOpt = dormitoryService.findById(id);
+        if (dormOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "宿舍记录不存在或已被删除");
+            return "redirect:/dormitory/list";
+        }
+        model.addAttribute("dormitory", dormOpt.get());
         return "dormitory/view";
     }
 }

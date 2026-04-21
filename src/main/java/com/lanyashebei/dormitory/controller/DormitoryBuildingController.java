@@ -6,8 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/building")
@@ -30,8 +32,13 @@ public class DormitoryBuildingController {
     }
 
     @GetMapping("/edit/{id}")
-    public String editForm(@PathVariable Long id, Model model) {
-        buildingService.findById(id).ifPresent(building -> model.addAttribute("building", building));
+    public String editForm(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Optional<DormitoryBuilding> buildingOpt = buildingService.findById(id);
+        if (buildingOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "宿舍楼记录不存在或已被删除");
+            return "redirect:/building/list";
+        }
+        model.addAttribute("building", buildingOpt.get());
         return "building/form";
     }
 
@@ -48,8 +55,13 @@ public class DormitoryBuildingController {
     }
 
     @GetMapping("/view/{id}")
-    public String view(@PathVariable Long id, Model model) {
-        buildingService.findById(id).ifPresent(building -> model.addAttribute("building", building));
+    public String view(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Optional<DormitoryBuilding> buildingOpt = buildingService.findById(id);
+        if (buildingOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "宿舍楼记录不存在或已被删除");
+            return "redirect:/building/list";
+        }
+        model.addAttribute("building", buildingOpt.get());
         return "building/view";
     }
 }

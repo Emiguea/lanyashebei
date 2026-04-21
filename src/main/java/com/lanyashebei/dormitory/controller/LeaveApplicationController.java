@@ -7,8 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/leave")
@@ -38,22 +40,33 @@ public class LeaveApplicationController {
     }
 
     @GetMapping("/view/{id}")
-    public String view(@PathVariable Long id, Model model) {
-        leaveService.findById(id).ifPresent(leave -> model.addAttribute("leave", leave));
+    public String view(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Optional<LeaveApplication> leaveOpt = leaveService.findById(id);
+        if (leaveOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "请假记录不存在或已被删除");
+            return "redirect:/leave/list";
+        }
+        model.addAttribute("leave", leaveOpt.get());
         return "leave/view";
     }
 
     @PostMapping("/approve/{id}")
-    public String approve(@PathVariable Long id) {
-        leaveService.findById(id).ifPresent(leave -> {
-        });
+    public String approve(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        Optional<LeaveApplication> leaveOpt = leaveService.findById(id);
+        if (leaveOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "请假记录不存在或已被删除");
+            return "redirect:/leave/pending";
+        }
         return "redirect:/leave/pending";
     }
 
     @PostMapping("/reject/{id}")
-    public String reject(@PathVariable Long id, @RequestParam String rejectReason) {
-        leaveService.findById(id).ifPresent(leave -> {
-        });
+    public String reject(@PathVariable Long id, @RequestParam String rejectReason, RedirectAttributes redirectAttributes) {
+        Optional<LeaveApplication> leaveOpt = leaveService.findById(id);
+        if (leaveOpt.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "请假记录不存在或已被删除");
+            return "redirect:/leave/pending";
+        }
         return "redirect:/leave/pending";
     }
 
